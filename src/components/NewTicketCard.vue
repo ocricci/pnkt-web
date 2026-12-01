@@ -108,7 +108,7 @@ async function submit() {
       ref="titleInput"
       v-model="form.title"
       class="title-input"
-      placeholder="Title"
+      placeholder="Something to do…"
       aria-label="New ticket title"
       maxlength="255"
     />

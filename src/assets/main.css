@@ -767,6 +767,8 @@ main.container {
   outline: none;
 }
 .new-ticket ::placeholder { color: var(--placeholder); opacity: 1; }
+/* while it is still a ghost, the title placeholder barely shows */
+.new-ticket:not(.active) .title-input::placeholder { opacity: 0.5; }
 .new-ticket input.title-input { font-size: 1.143em; font-weight: 700; margin: 0 0 6px; }
 .new-ticket input.tag-input {
   width: 8em;

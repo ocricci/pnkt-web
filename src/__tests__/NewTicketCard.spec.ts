@@ -11,7 +11,7 @@ describe('NewTicketCard', () => {
     const wrapper = mountCard()
 
     expect(wrapper.classes()).not.toContain('active')
-    expect(wrapper.find('.title-input').attributes('placeholder')).toBe('Title')
+    expect(wrapper.find('.title-input').attributes('placeholder')).toBe('Something to do…')
     expect(wrapper.find('.tag-input').attributes('placeholder')).toBe('Tag')
     expect(wrapper.find('textarea').exists()).toBe(false)
     expect(wrapper.find('.avatar').exists()).toBe(false)

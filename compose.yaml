@@ -1,0 +1,24 @@
+# Runs pnkt with one command. Clone pnkt-api and pnkt-web side by side, then from pnkt-web:
+#   docker compose up --build
+# and open http://localhost:8080
+services:
+  api:
+    build: ../pnkt-api
+    environment:
+      # The address people open; the API only answers requests for this host in production
+      APP_URL: ${APP_URL:-http://localhost:8080}
+    volumes:
+      - pnkt-data:/app/storage/app   # the SQLite database and the generated APP_KEY
+    restart: unless-stopped
+
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pnkt-data:

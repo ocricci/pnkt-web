@@ -10,6 +10,7 @@ in the mockup but not wired to anything (kept as a placeholder).
 
 | Feature | Details | Backing | Vue |
 |---|---|---|---|
+| Top bar | A dark bar across the top of every page, old Basecamp style: slate in the light theme, a shade below the page in the dark one. One link, "Boards" (highlighted while on the list); the day/night switch sits at its right end. | UI | `TopBar.vue` |
 | Theme | Warm cream page, white cards with soft shadows, blue underlined title/links, green action buttons. CSS custom properties in `:root`. | UI | `assets/main.css` |
 | 16-column grid | 1248px container, 24px gutters, 40px sides, 8px vertical rhythm. To Do = 6 cols, In Progress = 6, Done = 4. | UI | `assets/main.css` |
 | Stable scrollbar | Scrollbar always reserved so expanding cards never shift layout; board scroll is locked while a ticket page is open (`html.locked`). | UI | `TicketPage.vue` |
@@ -23,7 +24,10 @@ in the mockup but not wired to anything (kept as a placeholder).
 | Board title | Large blue underlined title. | API `GET /api/boards/{id}` | `BoardHeader.vue` |
 | Rename in place | Title is `contenteditable`; Enter commits (no line breaks), blur saves. Empty title reverts. | API `PATCH /api/boards/{id}` | `BoardHeader.vue` |
 | Board description | The line under the title is the board's description, edited in place like the title: Enter saves, Esc puts the old text back, saving an empty line clears it (max 500 characters). With no description it shows a grey placeholder ("Add a short description of this board"). Replaces the mockup's fixed help text. | API `PATCH /api/boards/{id}` (`description`) | `BoardHeader.vue` |
-| Board bootstrap | Opens the first board; if none exists, offers to create one. *(not in mockup — needed because the API starts empty)* | API `GET/POST /api/boards` | `App.vue` |
+| Board bootstrap | Opens the first board. With no board yet, `/` shows only a big (48px, bold, centred) input in the title's place, already focused, with the placeholder "Create a new board". Type the name and press Enter to create the board, which then replaces the screen; a "Press Enter to create it" hint fades in once something is typed, Esc clears, an empty name does nothing (max 255 characters). *(not in mockup — needed because the API starts empty)* | API `GET/POST /api/boards` | `NewBoard.vue`, `App.vue` |
+| Boards list | `/boards` shows every board as a box (4 grid columns wide, one per row on small screens) with its name in blue, its description (2 lines at most) and "n to do · n in progress". Clicking a box opens that board. | API `GET /api/boards` (`todo_count`, `progress_count`) | `BoardList.vue` |
+| Create a board | The last box on the boards list is a dashed ghost "+ New board" box, like the ghost ticket. Click it and it becomes a name input ("Name the new board"); Enter creates the board and opens it, Esc (or leaving it empty) puts the ghost back. An API error shows in red in the box and keeps the name. | API `POST /api/boards` | `BoardList.vue` |
+| Board addresses | Each board has its own address (`/boards/3`); `/` opens the first board. A ticket (`/tickets/9`) opens on top of its own board, and "back to the board" returns to that board. An unknown board shows "This board doesn't exist" with a link to the list. | UI (vue-router) | `router.ts`, `App.vue`, `useBoard.ts` |
 
 ## 3. Columns
 

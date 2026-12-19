@@ -1,4 +1,4 @@
-import type { Board, BoardChanges, BoardView, Comment, NewTicket, Ticket, TicketChanges, TicketDetails, TicketStatus } from './types'
+import type { Board, BoardChanges, BoardSummary, BoardView, Comment, NewTicket, Ticket, TicketChanges, TicketDetails, TicketStatus } from './types'
 
 export class ApiError extends Error {
   constructor(
@@ -25,7 +25,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const api = {
-  boards: () => request<Board[]>('GET', '/boards'),
+  boards: () => request<BoardSummary[]>('GET', '/boards'),
   createBoard: (title: string) => request<Board>('POST', '/boards', { title }),
   board: (id: number) => request<BoardView>('GET', `/boards/${id}`),
   updateBoard: (id: number, changes: BoardChanges) => request<Board>('PATCH', `/boards/${id}`, changes),

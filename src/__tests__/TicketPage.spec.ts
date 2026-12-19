@@ -37,7 +37,8 @@ async function open(created = false) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'board', component: { render: () => null } },
+      { path: '/', name: 'home', component: { render: () => null } },
+      { path: '/boards/:boardId', name: 'board', component: { render: () => null } },
       { path: '/tickets/new', name: 'new-ticket', component: { render: () => null } },
       { path: '/tickets/:id', name: 'ticket', component: TicketPage, props: (r) => ({ id: Number(r.params.id) }) },
     ],
@@ -71,13 +72,13 @@ describe('TicketPage', () => {
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }))
     await flushPromises()
-    expect(router.currentRoute.value.name).toBe('board')
+    expect(router.currentRoute.value.name).toBe('home')
 
     await router.push('/tickets/2')
     expect(wrapper.find('.back-link').text()).toBe('← Back to the board')
     await wrapper.find('.back-link').trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.name).toBe('board')
+    expect(router.currentRoute.value.name).toBe('home')
     wrapper.unmount()
   })
 
@@ -110,7 +111,7 @@ describe('TicketPage', () => {
     await flushPromises()
 
     expect(api.deleteTicket).toHaveBeenCalledWith(2)
-    expect(router.currentRoute.value.name).toBe('board')
+    expect(router.currentRoute.value.name).toBe('home')
     wrapper.unmount()
   })
 

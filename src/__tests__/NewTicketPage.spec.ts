@@ -15,7 +15,8 @@ async function open() {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'board', component: { render: () => null } },
+      { path: '/', name: 'home', component: { render: () => null } },
+      { path: '/boards/:boardId', name: 'board', component: { render: () => null } },
       { path: '/tickets/new', name: 'new-ticket', component: NewTicketPage },
       { path: '/tickets/:id', name: 'ticket', component: { render: () => null } },
     ],

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type ComponentPublicInstance, nextTick, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
+import { useBoard } from '@/composables/useBoard'
 
 /**
  * A page laid on top of the board as a sheet of paper (Basecamp 3 style),
@@ -9,9 +10,10 @@ import { useRouter } from 'vue-router'
 defineProps<{ labelledby?: string }>()
 
 const router = useRouter()
+const { boardRoute } = useBoard()
 const backLink = useTemplateRef<ComponentPublicInstance>('backLink')
 
-const close = () => router.push({ name: 'board' })
+const close = () => router.push(boardRoute.value)
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.defaultPrevented) return
@@ -39,7 +41,7 @@ onBeforeUnmount(() => {
       <div class="sheet-stack">
         <article class="sheet" role="dialog" :aria-labelledby="labelledby">
           <nav class="sheet-nav">
-            <RouterLink ref="backLink" :to="{ name: 'board' }" class="back-link">
+            <RouterLink ref="backLink" :to="boardRoute" class="back-link">
               &larr; Back to the board
             </RouterLink>
             <slot name="nav" />

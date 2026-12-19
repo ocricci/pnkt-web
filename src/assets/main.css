@@ -51,6 +51,10 @@
   --toast-bg: #283c46;
   --toast-text: #ffffff;
   --switch-glow: rgba(245, 179, 1, 0.55);   /* the sun */
+  --topbar-bg: #283c46;        /* dark slate, the text colour */
+  --topbar-border: #1c2b33;
+  --topbar-text: #e9e2d6;
+  --topbar-hover: rgba(255, 255, 255, 0.1);
 }
 
 /* Dark theme: Catppuccin Mocha, the darkest of its flavours */
@@ -106,6 +110,10 @@
   --toast-bg: #313244;
   --toast-text: #cdd6f4;
   --switch-glow: rgba(180, 190, 254, 0.6);  /* the moon */
+  --topbar-bg: #0a0a12;        /* a shade below crust */
+  --topbar-border: #313244;
+  --topbar-text: #bac2de;      /* subtext1 */
+  --topbar-hover: rgba(205, 214, 244, 0.08);
 }
 
 /* Colours ease over when the theme switches (added briefly by the switch) */
@@ -706,10 +714,154 @@ main.container {
   :root { --side: 20px; }
   main.container { grid-template-columns: 1fr; row-gap: var(--gutter); }
   .column[data-status] { grid-column: 1 / -1; }
+  .board-list { grid-template-columns: 1fr; }
+  .board-box { grid-column: 1 / -1; }
   .column, .cards { min-height: 0; }
 }
 
 /* ---------- Vue app additions (not in the mockup) ---------- */
+/* Top bar: dark, flat and compact, like old Basecamp's, on every page */
+.topbar {
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--topbar-border);
+  color: var(--topbar-text);
+  font-size: 14px;
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 48px;
+}
+.topbar-link {
+  padding: 5px 12px;
+  border-radius: 4px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+.topbar-link:hover { background: var(--topbar-hover); }
+.topbar-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.topbar-link.current { background: var(--topbar-hover); color: #fff; }
+:root[data-theme="dark"] .topbar-link.current { color: var(--text); }
+
+/* Boards list: each board as a box on the 16-column grid, 4 columns wide */
+.page-title { text-decoration: none; color: var(--text); }
+.page-title:hover { background: none; }
+.board-list {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), 1fr);
+  gap: var(--gutter);
+  padding-top: calc(var(--unit) * 3);
+  padding-bottom: calc(var(--unit) * 6);
+}
+.board-list > .notice { grid-column: 1 / -1; padding-top: calc(var(--unit) * 4); }
+.board-box {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--unit);
+  min-height: calc(var(--unit) * 17);
+  padding: 20px 22px;
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+}
+a.board-box:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+a.board-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.board-box h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+.board-box-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.board-box-counts {
+  margin: auto 0 0;
+  display: flex;
+  gap: 0.5em;
+  color: var(--muted);
+  font-size: 14px;
+}
+.board-box-counts kbd { font: inherit; font-weight: 600; }
+/* The ghost "New board" box, like the ghost ticket in To Do */
+.new-board-box {
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--border);
+  background: var(--ghost-bg);
+  box-shadow: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.new-board-box:hover { background: var(--ghost-bg-hover); color: var(--text); }
+.new-board-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.new-board-box span { font-size: 24px; line-height: 1; }
+.new-board-box.active {
+  align-items: stretch;
+  justify-content: flex-start;
+  border-color: transparent;
+  background: var(--card);
+  box-shadow: 0 0 0 2px var(--editing-ring), var(--shadow-lift);
+  cursor: auto;
+}
+.new-board-box input {
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--link);
+}
+.new-board-box input::placeholder { color: var(--placeholder); opacity: 1; }
+.new-board-error { margin: auto 0 0; color: var(--danger); font-size: 14px; }
+
+/* With no board yet, the page is just a big title to type the new board's name into */
+.new-board { padding-top: calc(var(--unit) * 16); }
+.new-board-title {
+  display: block;
+  width: 100%;
+  max-width: 24ch;
+  margin: 0 auto;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  font-size: 48px;
+  line-height: calc(var(--unit) * 8);
+  font-weight: 800;
+  text-align: center;
+  color: var(--link);
+  caret-color: var(--link);
+}
+.new-board-title::placeholder { color: var(--placeholder); opacity: 1; }
+.new-board-title[readonly] { opacity: .6; }
+.new-board-hint { opacity: 0; transition: opacity .2s; }
+.new-board-hint.shown { opacity: 1; }
+.new-board-hint kbd { font: inherit; font-weight: 600; }
 .notice {
   padding-top: calc(var(--unit) * 10);
   text-align: center;
@@ -874,7 +1026,7 @@ main.container {
 /* ---------- Day / night switch, top right ---------- */
 .theme-switch {
   position: fixed;
-  top: 12px;
+  top: 6px; /* centred in the top bar */
   right: 8px; /* clear of the ticket sheet's corner on wide screens */
   z-index: 11; /* stays usable on top of a ticket page */
   display: flex;

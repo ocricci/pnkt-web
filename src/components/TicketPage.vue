@@ -17,7 +17,7 @@ type Tab = 'comments' | 'audit'
 const props = defineProps<{ id: number }>()
 
 const router = useRouter()
-const { run, deleteTicket } = useBoard()
+const { run, deleteTicket, boardRoute } = useBoard()
 
 const ticket = ref<TicketDetails | null>(null)
 const now = useNow()
@@ -93,7 +93,7 @@ async function saveDescription() {
   if (saved) editingDescription.value = false
 }
 
-const close = () => router.push({ name: 'board' })
+const close = () => router.push(boardRoute.value)
 
 async function addComment(body: string) {
   const added = await run(async () => {
@@ -121,7 +121,7 @@ async function confirmDelete() {
 
           <p v-if="missing" class="sheet-missing">
             This ticket doesn't exist anymore.
-            <RouterLink :to="{ name: 'board' }">Go to the board</RouterLink>
+            <RouterLink :to="boardRoute">Go to the board</RouterLink>
           </p>
 
           <template v-else-if="ticket">

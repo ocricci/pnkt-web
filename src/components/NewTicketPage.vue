@@ -6,7 +6,7 @@ import SheetLayer from './SheetLayer.vue'
 import TagInput from './TagInput.vue'
 
 const router = useRouter()
-const { tags, createTicket } = useBoard()
+const { tags, boardRoute, createTicket } = useBoard()
 
 const form = reactive({ title: '', tag: '' })
 const saving = ref(false)
@@ -78,7 +78,7 @@ async function submit() {
       />
       <div class="editor-actions">
         <button type="submit" class="btn-green" :disabled="saving">Create ticket</button>
-        <RouterLink :to="{ name: 'board' }" class="link-quiet">Cancel</RouterLink>
+        <RouterLink :to="boardRoute" class="link-quiet">Cancel</RouterLink>
       </div>
     </form>
   </SheetLayer>

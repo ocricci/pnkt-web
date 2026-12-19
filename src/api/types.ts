@@ -16,6 +16,12 @@ export interface Board {
   updated_at: string
 }
 
+/** A board in the boards list, with how many tickets wait and how many are being worked on. */
+export interface BoardSummary extends Board {
+  todo_count: number
+  progress_count: number
+}
+
 export interface BoardChanges {
   title?: string
   description?: string | null

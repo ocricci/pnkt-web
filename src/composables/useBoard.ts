@@ -1,27 +1,42 @@
 import { computed, ref } from 'vue'
-import { api } from '@/api/client'
+import { ApiError, api } from '@/api/client'
 import type { BoardChanges, BoardView, NewTicket, TicketStatus } from '@/api/types'
 
 // One board for the whole app, shared by the board and the ticket pages...
 const board = ref<BoardView | null>(null)
-const state = ref<'loading' | 'ready' | 'no-board' | 'offline'>('loading')
+const state = ref<'loading' | 'ready' | 'no-board' | 'missing' | 'offline'>('loading')
 const error = ref('')
 
 const tags = computed(() =>
   [...new Set(board.value?.columns.flatMap((c) => c.tickets.map((t) => t.tag)) ?? [])].sort(),
 )
 
-async function load() {
+// Where "back to the board" goes: the open board's own address, or the first board...
+const boardRoute = computed(() =>
+  board.value ? { name: 'board', params: { boardId: board.value.id } } : { name: 'home' },
+)
+
+/** Opens a board, or the first one when no id is given. */
+async function load(id?: number) {
   try {
-    const [first] = await api.boards()
-    if (!first) {
-      state.value = 'no-board'
-      return
+    if (id === undefined) {
+      const [first] = await api.boards()
+      if (!first) {
+        board.value = null
+        state.value = 'no-board'
+        return
+      }
+      id = first.id
     }
-    board.value = await api.board(first.id)
+    board.value = await api.board(id)
     state.value = 'ready'
-  } catch {
-    state.value = 'offline'
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) {
+      board.value = null
+      state.value = 'missing'
+    } else {
+      state.value = 'offline'
+    }
   }
 }
 
@@ -41,10 +56,10 @@ async function run(action: () => Promise<unknown>): Promise<boolean> {
   }
 }
 
-const createBoard = () =>
+const createBoard = (title: string) =>
   run(async () => {
-    await api.createBoard('Product Roadmap')
-    await load()
+    const created = await api.createBoard(title)
+    await load(created.id)
   })
 
 const updateBoard = (changes: BoardChanges) =>
@@ -84,6 +99,7 @@ export function useBoard() {
     state,
     error,
     tags,
+    boardRoute,
     load,
     refresh,
     run,
